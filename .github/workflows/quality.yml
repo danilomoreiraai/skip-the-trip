@@ -76,6 +76,11 @@ jobs:
       - run: docker compose -f compose.staging.yml --profile test run --build --rm integration
       - run: node scripts/smoke-staging.mjs
       - run: VERIFY_BASE_URL=http://localhost:8080 node scripts/verify-release.mjs
+      - name: Verify the root build rejects preview routes
+        run: |
+          for path in /teste2_0 /teste2_0/release.json /teste2_0/api/release; do
+            test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "http://localhost:8080$path")" = 404
+          done
       - run: node scripts/smoke-monitoring.mjs
       - run: docker compose -f compose.staging.yml --profile operations run --build --rm retention
       - name: Verify backup restoration into an isolated database

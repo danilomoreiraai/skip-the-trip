@@ -61,7 +61,7 @@ export function StatusPanel({
               ) : (
                 <span>
                   <img
-                    src="/assets/cleaning.png"
+                    src={`${import.meta.env.BASE_URL}assets/cleaning.png`}
                     alt=""
                     loading="lazy"
                     decoding="async"
