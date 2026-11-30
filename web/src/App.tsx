@@ -17,6 +17,7 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
+import { BathroomIcon } from "./components/BathroomIcon";
 import { FavoriteButton, FavoriteSummary } from "./components/Favorite";
 import { StatusPanel } from "./components/StatusPanel";
 import { AppSkeleton, Button, Selector, Spinner, Toast } from "./components/ui";
@@ -137,23 +138,6 @@ function ModalDialog({
     >
       {children}
     </dialog>
-  );
-}
-const categoryIcons: Record<Bathroom["category"], string> = {
-  Female: "/assets/bathroom-female.png",
-  Male: "/assets/bathroom-male.png",
-  Accessible: "/assets/bathroom-accessible.png",
-};
-function CategoryIcon({ category }: { category: Bathroom["category"] }) {
-  return (
-    <img
-      className="bathroom-icon"
-      src={categoryIcons[category]}
-      alt=""
-      aria-hidden="true"
-      width={48}
-      height={48}
-    />
   );
 }
 function Home({
@@ -414,7 +398,7 @@ function Home({
           value={selection.category}
           disabled={!selection.floor || mutation.isPending}
           onChange={(category) => changeSelection({ ...selection, category })}
-          renderIcon={(category) => <CategoryIcon category={category} />}
+          renderIcon={(category) => <BathroomIcon category={category} />}
         />
         {bathroom && (
           <FavoriteButton
@@ -549,43 +533,9 @@ function Home({
 }
 function PublicHome({ buildingRoute = false }: { buildingRoute?: boolean }) {
   const [device, setDevice] = useState(loadDevice);
-  const changeDevice = (value: Device | null) => {
-    saveDevice(value);
-    setDevice(value);
-  };
-  return device ? (
-    <PublicExperience
-      device={device}
-      buildingRoute={buildingRoute}
-      onChangeDevice={() => changeDevice(null)}
-    />
-  ) : (
-    <DeviceChoice onChoose={changeDevice} />
-  );
-}
-function PublicExperience({
-  device,
-  buildingRoute,
-  onChangeDevice,
-}: {
-  device: Device;
-  buildingRoute: boolean;
-  onChangeDevice: () => void;
-}) {
-  const canContribute = device === "mobile";
-  const [selectionVersion, setSelectionVersion] = useState(0);
-  const [search, setSearch] = useSearchParams();
-  const [selectedView, setView] = useState<View>(() =>
-    search.get("view") === "contribute"
-      ? "contribute"
-      : search.get("view") === "overview" || buildingRoute
-        ? "overview"
-        : loadView(),
-  );
-  const view = canContribute ? selectedView : "overview";
+  const [entryView, setEntryView] = useState<View>();
+  const [, setSearch] = useSearchParams();
   const [favorite, setFavorite] = useState(loadFavorite);
-  const experienceHeading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => experienceHeading.current?.focus(), []);
   useEffect(() => {
     const refresh = () =>
       setFavorite((previous) => {
@@ -608,6 +558,69 @@ function PublicExperience({
     saveFavorite(normalized);
     setFavorite(normalized);
   };
+  const changeDevice = (value: Device | null) => {
+    if (value) {
+      const initialView = value === "mobile" ? "contribute" : "overview";
+      setEntryView(initialView);
+      saveView(initialView);
+      setSearch(
+        (previous) => {
+          previous.set("view", initialView);
+          return previous;
+        },
+        { replace: true },
+      );
+    }
+    saveDevice(value);
+    setDevice(value);
+  };
+  return device ? (
+    <PublicExperience
+      device={device}
+      entryView={entryView}
+      favorite={favorite}
+      changeFavorite={changeFavorite}
+      buildingRoute={buildingRoute}
+      onChangeDevice={() => changeDevice(null)}
+    />
+  ) : (
+    <DeviceChoice
+      onChoose={changeDevice}
+      favorite={favorite}
+      onFavoriteChange={changeFavorite}
+    />
+  );
+}
+function PublicExperience({
+  favorite,
+  changeFavorite,
+  device,
+  entryView,
+  buildingRoute,
+  onChangeDevice,
+}: {
+  favorite: Bathroom | null;
+  changeFavorite: (value: Bathroom | null) => void;
+  device: Device;
+  entryView?: View;
+  buildingRoute: boolean;
+  onChangeDevice: () => void;
+}) {
+  const canContribute = device === "mobile";
+  const [selectionVersion, setSelectionVersion] = useState(0);
+  const [search, setSearch] = useSearchParams();
+  const [selectedView, setView] = useState<View>(
+    () =>
+      entryView ??
+      (search.get("view") === "contribute"
+        ? "contribute"
+        : search.get("view") === "overview" || buildingRoute
+          ? "overview"
+          : loadView()),
+  );
+  const view = canContribute ? selectedView : "overview";
+  const experienceHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => experienceHeading.current?.focus(), []);
   const changeView = (value: View) => {
     if (value === "contribute" && !canContribute) return;
     saveView(value);
@@ -670,6 +683,7 @@ function PublicExperience({
       <FavoriteSummary
         favorite={favorite}
         onChange={changeFavorite}
+        onChooseFavorite={() => changeView("overview")}
         onOpen={() => {
           if (!favorite) return;
           if (canContribute) contribute(favorite);
@@ -729,6 +743,11 @@ export function App() {
             </span>
             <span className="brand-name">SKIP THE TRIP</span>
             <span className="brand-edition">Signal Core</span>
+            {import.meta.env.BASE_URL !== "/" && (
+              <span className="test-edition">
+                Version 2.0 · Test environment
+              </span>
+            )}
           </Link>
         </header>
         <Suspense fallback={<AppSkeleton />}>
@@ -750,11 +769,10 @@ export function App() {
           </AnimatePresence>
         </Suspense>
         <footer className="site-footer">
-          <span>Local demo · Reports valid for 30 min</span>
           <Link to="/privacy">Privacy</Link>
         </footer>
       </m.div>
-      {analyticsConsent === null && (
+      {env.VITE_GOOGLE_ANALYTICS_ID && analyticsConsent === null && (
         <ModalDialog
           className="consent-popup"
           labelledBy="analytics-consent-title"

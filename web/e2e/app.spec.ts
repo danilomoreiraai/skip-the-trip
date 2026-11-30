@@ -1,6 +1,9 @@
 import { expect, type Page, test } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
+  await page.route("https://www.googletagmanager.com/**", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }),
+  );
   await page.addInitScript(() => {
     sessionStorage.setItem("skip-the-trip:device:v1", "mobile");
     localStorage.setItem("skip-the-trip:view:v1", "contribute");
@@ -403,11 +406,10 @@ for (const scenario of [
 test("refreshes an open counter when a third person votes", async ({
   page,
 }) => {
-  let reads = 0;
+  let yesCount = 2;
   await page.route(
     "http://localhost:3333/reports?building=HH5&floor=G&category=Male",
     async (route) => {
-      reads += 1;
       await route.fulfill({
         json: {
           building: "HH5",
@@ -416,7 +418,7 @@ test("refreshes an open counter when a third person votes", async ({
           available: true,
           reportedAt: new Date().toISOString(),
           expiresAt: null,
-          yesCount: reads === 1 ? 2 : 3,
+          yesCount,
           noCount: 0,
         },
       });
@@ -432,6 +434,7 @@ test("refreshes an open counter when a third person votes", async ({
   await expect(page.getByRole("status", { name: "2 YES votes" })).toHaveText(
     "2",
   );
+  yesCount = 3;
   await expect(page.getByRole("status", { name: "3 YES votes" })).toHaveText(
     "3",
     { timeout: 7_000 },
@@ -483,6 +486,10 @@ test("privacy, 404, keyboard and reduced motion", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(
     page.getByRole("link", { name: "HH5 building page", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Choose favorite", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(

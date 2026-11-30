@@ -43,7 +43,9 @@ export function Privacy({
         Mobile device or Mac choice remain in session storage on your device.
         The device choice only selects the consultation or voting experience; it
         is not detected automatically or sent to the API. Your favorite,
-        consultation view and analytics preference remain in local storage. The
+        consultation view and analytics preference remain in local storage. When
+        a favorite is displayed, the app requests its status using the building,
+        floor and bathroom category, without sending the voting cookie. The
         essential voting data is processed on the basis of the controller&apos;s
         legitimate interests in operating, securing and demonstrating the
         project with limited, pseudonymous data.
@@ -99,7 +101,8 @@ export function Privacy({
       </fieldset>
       <h2>Retention and recipients</h2>
       <p>
-        A vote affects availability for 30 minutes. Operational report data is
+        A Yes vote sets the bathroom as available. A No vote closes it for 30
+        minutes unless a later Yes vote reopens it. Operational report data is
         deleted by the scheduled retention process using the configured 30-day
         window. Location authorization lasts four hours and is removed after it
         expires. Production Prometheus metrics are retained for 30 days. Backup,
