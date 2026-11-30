@@ -8,6 +8,10 @@ const envSchema = z.object({
   HOST: z.string().min(1).default("0.0.0.0"),
   PORT: z.coerce.number().int().positive().max(65_535).default(3333),
   DATABASE_URL: z.string().url(),
+  DEMO_VOTING: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   ANONYMOUS_COOKIE_SUFFIX: z
     .string()
     .regex(/^[a-z0-9-]*$/)

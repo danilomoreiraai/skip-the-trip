@@ -15,6 +15,10 @@ const apiUrl = z
 
 const envSchema = z.object({
   VITE_API_URL: apiUrl.default("http://localhost:3333"),
+  VITE_DEMO_VOTING: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((value) => value === "true"),
   VITE_APP_ENV: z
     .enum(["development", "staging", "production"])
     .default("development"),

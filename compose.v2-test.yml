@@ -43,6 +43,7 @@ services:
       DATABASE_URL: postgresql://postgres:${V2_POSTGRES_PASSWORD}@db:5432/skip_the_trip_v2
       CORS_ORIGIN: https://skipthetrip.info
       ANONYMOUS_COOKIE_SUFFIX: v2
+      DEMO_VOTING: ${V2_DEMO_VOTING:-true}
       LOCATION_LATITUDE: ${V2_LOCATION_LATITUDE:-51.907327}
       LOCATION_LONGITUDE: ${V2_LOCATION_LONGITUDE:--8.513503}
       LOCATION_RADIUS_METERS: 500
@@ -84,6 +85,7 @@ services:
         API_HOST: skip-the-trip-v2-api
         VITE_BASE_PATH: /teste2_0/
         VITE_API_URL: /teste2_0/api
+        VITE_DEMO_VOTING: ${V2_DEMO_VOTING:-true}
         VITE_APP_ENV: staging
         VITE_RELEASE: ${APP_REVISION}
     depends_on:

@@ -217,6 +217,12 @@ function Home({
     onError: (error, variables) => {
       observability.captureException(error, { operation: "submit-report" });
       if (error instanceof LocationVerificationRequiredError) {
+        if (env.VITE_DEMO_VOTING) {
+          setToast(
+            "Demo voting is unavailable right now. Please try again later.",
+          );
+          return;
+        }
         if (locationJustVerified.current) {
           void reportGeolocationFailure("authorization_cookie_failure");
         }
@@ -752,6 +758,15 @@ export function App() {
             )}
           </Link>
         </header>
+        {env.VITE_DEMO_VOTING && (
+          <aside className="demo-voting-notice" aria-label="Demo voting">
+            <strong>Demo voting</strong>
+            <p>
+              Location verification is built in and turned off for this demo.
+              You can vote from anywhere.
+            </p>
+          </aside>
+        )}
         <Suspense fallback={<AppSkeleton />}>
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>

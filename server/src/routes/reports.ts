@@ -1,7 +1,10 @@
 import type { FastifyInstance } from "fastify";
 import { createReport, VoteCooldownError } from "../functions/create-report.js";
 import { getReport } from "../functions/get-report.js";
-import { readAnonymousId } from "../lib/anonymous-identity.js";
+import {
+  ensureAnonymousId,
+  readAnonymousId,
+} from "../lib/anonymous-identity.js";
 import type { LocationAuthorizationsRepository } from "../modules/location-authorizations/repository.js";
 import type { ReportsRepository } from "../modules/reports/repository.js";
 import {
@@ -21,6 +24,7 @@ export function registerReportRoutes(
   cooldownSeconds: number,
   secureCookie: boolean,
   cookieSuffix = "",
+  demoVoting = false,
 ) {
   app.get(
     "/reports",
@@ -55,11 +59,18 @@ export function registerReportRoutes(
         return reply
           .status(404)
           .send({ message: "Location not found", statusCode: 404 });
-      const anonymousId = readAnonymousId(request, secureCookie, cookieSuffix);
-      const authorization = anonymousId
-        ? await authorizations.findValid(anonymousId, body.building, new Date())
-        : null;
-      if (!anonymousId || !authorization) {
+      const anonymousId = demoVoting
+        ? ensureAnonymousId(request, reply, secureCookie, cookieSuffix)
+        : readAnonymousId(request, secureCookie, cookieSuffix);
+      if (
+        !anonymousId ||
+        (!demoVoting &&
+          !(await authorizations.findValid(
+            anonymousId,
+            body.building,
+            new Date(),
+          )))
+      ) {
         return reply.status(403).send({
           code: "LOCATION_VERIFICATION_REQUIRED",
           message: "Confirm your location to vote.",

@@ -34,7 +34,7 @@ type AppOptions = {
     | "NODE_ENV"
     | "APP_REVISION"
   > &
-    Partial<Pick<Env, "ANONYMOUS_COOKIE_SUFFIX">>;
+    Partial<Pick<Env, "ANONYMOUS_COOKIE_SUFFIX" | "DEMO_VOTING">>;
   reportsRepository: ReportsRepository;
   locationAuthorizationsRepository: LocationAuthorizationsRepository;
   captureException?: (
@@ -81,19 +81,21 @@ export async function buildApp({
   });
 
   const secureCookie = config.NODE_ENV === "production";
-  registerLocationRoutes(
-    app,
-    locationAuthorizationsRepository,
-    {
-      id: "HH5",
-      latitude: config.LOCATION_LATITUDE,
-      longitude: config.LOCATION_LONGITUDE,
-      radiusMeters: config.LOCATION_RADIUS_METERS,
-      maxAccuracyMeters: config.LOCATION_MAX_ACCURACY_METERS,
-    },
-    secureCookie,
-    config.ANONYMOUS_COOKIE_SUFFIX,
-  );
+  if (!config.DEMO_VOTING) {
+    registerLocationRoutes(
+      app,
+      locationAuthorizationsRepository,
+      {
+        id: "HH5",
+        latitude: config.LOCATION_LATITUDE,
+        longitude: config.LOCATION_LONGITUDE,
+        radiusMeters: config.LOCATION_RADIUS_METERS,
+        maxAccuracyMeters: config.LOCATION_MAX_ACCURACY_METERS,
+      },
+      secureCookie,
+      config.ANONYMOUS_COOKIE_SUFFIX,
+    );
+  }
   registerBuildingStatusRoutes(app, reportsRepository);
   registerReportRoutes(
     app,
@@ -103,6 +105,7 @@ export async function buildApp({
     config.VOTE_COOLDOWN_SECONDS,
     secureCookie,
     config.ANONYMOUS_COOKIE_SUFFIX,
+    config.DEMO_VOTING,
   );
   return app;
 }

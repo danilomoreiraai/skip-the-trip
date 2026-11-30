@@ -2,6 +2,7 @@ import { Building2, MapPin, Star } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { BathroomIcon } from "../components/BathroomIcon";
+import { env } from "../env";
 import "./showcase.css";
 
 const features = [
@@ -19,9 +20,9 @@ const features = [
   },
   {
     icon: MapPin,
-    title: "Location-verified voting",
+    title: "Voting with proximity verification",
     description:
-      "Anyone can check status. Nearby visitors can report availability from a mobile device without creating an account.",
+      "Visitors can report availability without creating an account. The demo turns off proximity verification so you can try voting from anywhere.",
   },
 ];
 
@@ -114,8 +115,9 @@ export default function Showcase() {
             <dd>
               <strong>Node.js · Fastify · Zod</strong>
               <p>
-                The API checks proximity, validates votes and enforces a
-                per-browser cooldown. Retried requests count the same vote once.
+                The API validates votes and enforces a per-browser cooldown. It
+                can require proximity verification. Retried requests count the
+                same vote once.
               </p>
             </dd>
           </div>
@@ -165,7 +167,7 @@ export default function Showcase() {
           </div>
         </dl>
         <Link className="button" to="/">
-          Open the app
+          {env.VITE_DEMO_VOTING ? "Try demo voting" : "Open the app"}
         </Link>
       </section>
     </main>
