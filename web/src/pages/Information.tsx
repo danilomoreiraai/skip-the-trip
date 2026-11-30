@@ -1,5 +1,6 @@
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import { env } from "../env";
 import type { AnalyticsConsent } from "../lib/analytics";
 
 export function Privacy({
@@ -51,14 +52,20 @@ export function Privacy({
         project with limited, pseudonymous data.
       </p>
       <h2>Location verification</h2>
+      {env.VITE_DEMO_VOTING && (
+        <p>
+          Location verification is disabled on this demo. Voting here does not
+          request or process your coordinates.
+        </p>
+      )}
       <p>
-        Location is requested only when you choose to vote. Latitude, longitude
-        and accuracy are used in memory to check whether you are near HH5. They
-        are discarded immediately after the check and are not written to the
-        application database, logs, traces, metrics or alerts. A successful
-        check stores only the random identifier, location ID, verification time
-        and a four-hour authorization expiry. Expired authorizations are removed
-        by the scheduled retention process.
+        When location verification is enabled, location is requested only when
+        you choose to vote. Latitude, longitude and accuracy are used in memory
+        to check whether you are near HH5. They are discarded immediately after
+        the check and are not written to the application database, logs, traces,
+        metrics or alerts. A successful check stores only the random identifier,
+        location ID, verification time and a four-hour authorization expiry.
+        Expired authorizations are removed by the scheduled retention process.
       </p>
       <p>
         Failed checks increment a metric containing only a predefined failure

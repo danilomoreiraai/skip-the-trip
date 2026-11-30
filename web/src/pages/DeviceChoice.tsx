@@ -2,6 +2,7 @@ import { Laptop, Smartphone } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { FavoriteSummary } from "../components/Favorite";
 import type { Bathroom } from "../domain/bathroom";
+import { env } from "../env";
 import type { Device } from "../services/preferences";
 
 export function DeviceChoice({
@@ -54,9 +55,11 @@ export function DeviceChoice({
           </span>
         </button>
       </div>
-      <p className="device-note">
-        Voting on mobile requires location confirmation.
-      </p>
+      {!env.VITE_DEMO_VOTING && (
+        <p className="device-note">
+          Voting on mobile requires location confirmation.
+        </p>
+      )}
       {favorite ? (
         <FavoriteSummary favorite={favorite} onChange={onFavoriteChange} />
       ) : (

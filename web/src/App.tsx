@@ -12,6 +12,7 @@ import {
 } from "react";
 import {
   Link,
+  Navigate,
   Route,
   Routes,
   useLocation,
@@ -75,6 +76,7 @@ import {
 const Privacy = lazy(() =>
   import("./pages/Information").then((module) => ({ default: module.Privacy })),
 );
+const Showcase = lazy(() => import("./pages/Showcase"));
 const NotFound = lazy(() =>
   import("./pages/Information").then((module) => ({
     default: module.NotFound,
@@ -215,6 +217,12 @@ function Home({
     onError: (error, variables) => {
       observability.captureException(error, { operation: "submit-report" });
       if (error instanceof LocationVerificationRequiredError) {
+        if (env.VITE_DEMO_VOTING) {
+          setToast(
+            "Demo voting is unavailable right now. Please try again later.",
+          );
+          return;
+        }
         if (locationJustVerified.current) {
           void reportGeolocationFailure("authorization_cookie_failure");
         }
@@ -750,11 +758,25 @@ export function App() {
             )}
           </Link>
         </header>
+        {env.VITE_DEMO_VOTING && (
+          <aside className="demo-voting-notice" aria-label="Demo voting">
+            <strong>Demo voting</strong>
+            <p>
+              Location verification is built in and turned off for this demo.
+              You can vote from anywhere.
+            </p>
+          </aside>
+        )}
         <Suspense fallback={<AppSkeleton />}>
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<PublicHome />} />
               <Route path="/HH5" element={<PublicHome buildingRoute />} />
+              <Route
+                path="/promote"
+                element={<Navigate to="/showcase" replace />}
+              />
+              <Route path="/showcase" element={<Showcase />} />
               <Route
                 path="/privacy"
                 element={
@@ -770,6 +792,14 @@ export function App() {
         </Suspense>
         <footer className="site-footer">
           <Link to="/privacy">Privacy</Link>
+          <Link
+            to="/showcase"
+            aria-current={
+              location.pathname === "/showcase" ? "page" : undefined
+            }
+          >
+            Project showcase
+          </Link>
         </footer>
       </m.div>
       {env.VITE_GOOGLE_ANALYTICS_ID && analyticsConsent === null && (

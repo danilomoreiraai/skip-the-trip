@@ -27,9 +27,12 @@ Daily retention removes records older than 30 days. Public test data can be
 read by anyone with the URL; this is a separate testing environment, not an
 access-controlled private beta.
 
-Manual device selection and the existing HH5 geolocation/cooldown rules still
-apply. Mobile consultation works remotely; voting still requires location
-confirmation near HH5. Browser simulations do not establish physical-device
+Demo voting is enabled by default on the isolated preview. Visitors can vote
+remotely through the mobile experience, and the app explains that location
+verification is disabled. Browser identity, cooldowns and idempotency still
+apply. The preview's reports remain in its own database. Set
+`V2_DEMO_VOTING=false` and rebuild both the web and API services to test HH5
+location verification. Browser simulations do not establish physical-device
 GPS behavior.
 
 Verify a deployed SHA:
@@ -47,6 +50,8 @@ Rollback a preview by setting its source ref and `APP_REVISION` to the previous
 preview SHA, then deploying only `skip-the-trip-v2`. The root beta is independent.
 
 ## Temporary owner test location
+
+The test location is used when proximity verification is enabled.
 
 Issue #76 adds private provider variables `V2_LOCATION_LATITUDE` and
 `V2_LOCATION_LONGITUDE` (decimal degrees). With no override, the preview uses

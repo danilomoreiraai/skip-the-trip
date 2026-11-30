@@ -176,6 +176,59 @@ describe("location-authorized reports", () => {
     await app.close();
   });
 
+  it("accepts demo votes without coordinates and preserves identity and cooldown", async () => {
+    const app = await buildApp({
+      config: {
+        ...config,
+        NODE_ENV: "production",
+        ANONYMOUS_COOKIE_SUFFIX: "v2",
+        DEMO_VOTING: true,
+      },
+      reportsRepository: createFakeReportsRepository(),
+      locationAuthorizationsRepository: createFakeAuthorizationsRepository(),
+    });
+    try {
+      const request = {
+        method: "POST",
+        url: "/reports",
+        payload: vote,
+      } as const;
+      const firstVote = await app.inject(request);
+      expect(firstVote.statusCode).toBe(201);
+      expect(firstVote.json()).toMatchObject({ yesCount: 1 });
+      const [cookie] = firstVote.cookies;
+      if (!cookie)
+        throw new Error("Demo vote did not issue an identity cookie");
+      expect(cookie).toMatchObject({
+        name: "__Host-skip-the-trip-anonymous-id-v2",
+        httpOnly: true,
+        secure: true,
+      });
+      const { name, value } = cookie;
+      const headers = { cookie: `${name}=${value}` };
+      const retry = await app.inject({ ...request, headers });
+      expect(retry.statusCode).toBe(201);
+      expect(retry.json()).toMatchObject({ yesCount: 1 });
+      const repeat = await app.inject({
+        ...request,
+        headers,
+        payload: {
+          ...vote,
+          idempotencyKey: "550e8400-e29b-41d4-a716-446655440002",
+        },
+      });
+      expect(repeat.statusCode).toBe(429);
+      const verification = await app.inject({
+        method: "POST",
+        url: "/locations/HH5/verify-location",
+        payload: { latitude: 0, longitude: 0, accuracy: 10 },
+      });
+      expect(verification.statusCode).toBe(404);
+    } finally {
+      await app.close();
+    }
+  });
+
   it("authorizes HH5 for four hours and records the selected vote", async () => {
     const app = await testApp();
     const cookie = await authorize(app);
