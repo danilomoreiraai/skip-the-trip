@@ -75,6 +75,7 @@ import {
 const Privacy = lazy(() =>
   import("./pages/Information").then((module) => ({ default: module.Privacy })),
 );
+const Promote = lazy(() => import("./pages/Promote"));
 const NotFound = lazy(() =>
   import("./pages/Information").then((module) => ({
     default: module.NotFound,
@@ -755,6 +756,7 @@ export function App() {
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<PublicHome />} />
               <Route path="/HH5" element={<PublicHome buildingRoute />} />
+              <Route path="/promote" element={<Promote />} />
               <Route
                 path="/privacy"
                 element={
@@ -770,6 +772,12 @@ export function App() {
         </Suspense>
         <footer className="site-footer">
           <Link to="/privacy">Privacy</Link>
+          <Link
+            to="/promote"
+            aria-current={location.pathname === "/promote" ? "page" : undefined}
+          >
+            About the project
+          </Link>
         </footer>
       </m.div>
       {env.VITE_GOOGLE_ANALYTICS_ID && analyticsConsent === null && (
